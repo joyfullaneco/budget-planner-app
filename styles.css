@@ -167,4 +167,4 @@ table.t td{padding:9px 8px;border-bottom:1px solid var(--line)}
 .quick{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
 .quick button{border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:650;cursor:pointer}
 .homehead{grid-template-columns:2fr 1fr}
-@media (max-width:900px){.homehead{grid-template-columns:1fr}}
+@media (max-width:900px){.homehead{grid-template-columns:1fr}.g3>:last-child:nth-child(odd){grid-column:1/-1}}
