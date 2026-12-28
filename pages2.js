@@ -152,7 +152,7 @@ PAGES.year = () => {
 };
 
 /* ---------- SETTINGS ---------- */
-const THEMES = [['blush', 'Blush', '#d9577f'], ['sage', 'Sage', '#5f8f6a'], ['ocean', 'Ocean', '#2f7fc1'], ['lavender', 'Lavender', '#7d5bd0'], ['sunset', 'Sunset', '#e2683c'], ['mocha', 'Mocha', '#8a5a3c'], ['mint', 'Mint', '#1f9e8a'], ['midnight', 'Dark', '#1e1c27']];
+const THEMES = [['blush', 'Blush', '#d9577f'], ['sage', 'Sage', '#5f8f6a'], ['ocean', 'Ocean', '#2f7fc1'], ['lavender', 'Lavender', '#7d5bd0'], ['sunset', 'Sunset', '#e2683c'], ['mocha', 'Mocha', '#8a5a3c'], ['mint', 'Mint', '#1f9e8a'], ['midnight', 'Dark', 'linear-gradient(135deg,#1e1c27,#ff7aa8)']];
 PAGES.settings = () => {
   const st = S.settings;
   return topbar(t('Settings'), t('Make it yours')) +
@@ -293,7 +293,7 @@ function obNext() {
 /* ---------- boot ---------- */
 function boot() {
   if (S.settings.pin && !DEMO) LOCKED = true;
-  if (DEMO) { loadSample(true); UNDO.length = 0; }
+  if (DEMO) { loadSample(true); UNDO.length = 0; const q = new URLSearchParams(location.search); if (q.get('theme')) S.settings.theme = q.get('theme'); if (q.get('lang')) S.settings.lang = q.get('lang'); }
   route();
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });
   setTimeout(checkReminders, 1500);
