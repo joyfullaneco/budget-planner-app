@@ -259,7 +259,7 @@ function loadSample(silent) {
     st.wishlist = [{ id: uid(), name: 'New sneakers', price: 89, added: Date.now() - 20 * 3600000 }, { id: uid(), name: 'Air fryer', price: 119, added: Date.now() - 52 * 3600000 }];
     st.wishSkipped = [65, 42];
     st.challenges = { w52: { done: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15] }, e100: { done: [1, 5, 7, 12, 18, 20, 25, 33, 40, 44, 50, 61, 72, 88, 90] } };
-    st.nospend = {}; [1, 3, 6, 8, 12].forEach(n => { const k = addDays(t0, -n); if (k.slice(0, 7) === t0.slice(0, 7)) st.nospend[k] = true; });
+    st.nospend = {}; let ns = 0; for (let n = 1; n < 27 && ns < 5; n++) { const k = addDays(t0, -n); if (k.slice(0, 7) === t0.slice(0, 7) && !ex.some(e => e.date === k)) { st.nospend[k] = true; ns++; } }
   }, silent ? '' : t('Sample data loaded'));
 }
 
