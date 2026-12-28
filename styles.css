@@ -171,3 +171,5 @@ table.t td{padding:9px 8px;border-bottom:1px solid var(--line)}
 a.btn{text-decoration:none}
 
 @media (max-width:620px){.g3.big{grid-template-columns:1fr}.g3.big>:last-child:nth-child(odd){grid-column:auto}}
+.c13{grid-template-columns:repeat(13,minmax(0,1fr))}
+@media (max-width:620px){.c13{grid-template-columns:repeat(10,minmax(0,1fr))}}
