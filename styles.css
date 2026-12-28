@@ -169,3 +169,5 @@ table.t td{padding:9px 8px;border-bottom:1px solid var(--line)}
 .homehead{grid-template-columns:2fr 1fr}
 @media (max-width:900px){.homehead{grid-template-columns:1fr}.g3>:last-child:nth-child(odd){grid-column:1/-1}}
 a.btn{text-decoration:none}
+
+@media (max-width:620px){.g3.big{grid-template-columns:1fr}.g3.big>:last-child:nth-child(odd){grid-column:auto}}

@@ -12,7 +12,7 @@ PAGES.savings = () => {
   });
   return topbar(t('Savings & sinking funds'), t('Every goal with its date and what to set aside')) +
     `<div class="grid g3" style="margin-bottom:16px"><div class="card stat"><div class="lbl">${t('Total saved')}</div><div class="val">${money(tot)}</div></div><div class="card stat"><div class="lbl">${t('Total targets')}</div><div class="val">${money(tgt)}</div>${prog(tgt ? tot / tgt * 100 : 0, 'ok')}</div><div class="card stat"><div class="lbl">${t('Set aside each payday')}</div><div class="val">${money(S.goals.reduce((a, g) => a + goalPerPayday(g), 0))}</div></div></div>
-    <div style="margin-bottom:14px"><button class="btn" onclick="addGoal()">${icon('plus')} ${t('New goal')}</button> <a class="btn ghost" href="#/challenges">${icon('star')} ${t('Savings challenges')}</a></div><div class="grid g3">${cards.join('') || `<div class="card empty">${t('Emergency fund, holidays, car repairs, a trip...')}</div>`}</div>`;
+    <div style="margin-bottom:14px"><button class="btn" onclick="addGoal()">${icon('plus')} ${t('New goal')}</button> <a class="btn ghost" href="#/challenges">${icon('star')} ${t('Savings challenges')}</a></div><div class="grid g3 big">${cards.join('') || `<div class="card empty">${t('Emergency fund, holidays, car repairs, a trip...')}</div>`}</div>`;
 };
 function addGoal(id) {
   const g = S.goals.find(x => x.id === id) || { name: '', target: '', saved: 0, date: '', icon: '🎯', sink: false };

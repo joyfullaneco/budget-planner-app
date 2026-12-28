@@ -199,7 +199,7 @@ PAGES.paycheck = () => {
       <div class="chips" style="margin-top:10px">${bl.map(x => `<span class="pill">${esc(x.bill.name)} ${money(x.bill.amount, { round: 1 })}</span>`).join('') || `<span class="pill">${t('No bills')}</span>`}</div></div>`);
     p = periodOf(p.end);
   }
-  return topbar(t('Paycheck planner'), t('Your next 6 paydays, each with its bills')) + `<div class="grid g3">${cards.join('')}</div>`;
+  return topbar(t('Paycheck planner'), t('Your next 6 paydays, each with its bills')) + `<div class="grid g3 big">${cards.join('')}</div>`;
 };
 
 /* ---------- ENVELOPES ---------- */
@@ -208,7 +208,7 @@ PAGES.envelopes = () => {
   const tot = S.envelopes.reduce((a, e) => a + e.amount, 0);
   return topbar(t('Cash envelopes'), t('Digital cash stuffing, without the paper'), periodNav()) +
     `<div class="card" style="margin-bottom:16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap"><div class="stat"><div class="lbl">${t('Stuffed each payday')}</div><div class="val">${money(tot)}</div></div><span class="grow" style="flex:1"></span>${chk(t('Roll leftovers to the next period'), 'roll', S.settings.rollover).replace('<input', '<input onchange="change(s=>s.settings.rollover=this.checked)"')}<button class="btn" onclick="addEnvelope()">${icon('plus')} ${t('New envelope')}</button></div>
-     <div class="grid g3">${list.join('') || `<div class="card empty">${t('Create envelopes like Groceries, Gas or Fun money')}</div>`}</div>`;
+     <div class="grid g3 big">${list.join('') || `<div class="card empty">${t('Create envelopes like Groceries, Gas or Fun money')}</div>`}</div>`;
 };
 function addEnvelope(id) {
   const e = S.envelopes.find(x => x.id === id) || { name: '', amount: '', icon: '✉️', cat: 'groceries', rollover: true };
