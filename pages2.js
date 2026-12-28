@@ -47,7 +47,7 @@ PAGES.debt = () => {
       <div class="card stat"><div class="lbl">${t('Extra each month saves you')}</div><div class="val">${money(Math.max(0, base.interest - sim.interest), { round: 1 })}</div><div class="hint">${t('{n} months sooner', { n: Math.max(0, base.months - sim.months) })}</div></div></div>
     <div class="grid g2"><div class="card"><h3>${t('Your plan')}</h3><div class="seg" style="margin-bottom:12px"><button class="${plan.method === 'snowball' ? 'on' : ''}" onclick="change(s=>s.debtPlan.method='snowball')">❄️ ${t('Snowball (smallest first)')}</button><button class="${plan.method === 'avalanche' ? 'on' : ''}" onclick="change(s=>s.debtPlan.method='avalanche')">🏔️ ${t('Avalanche (highest rate first)')}</button></div>
       <div class="field"><label>${t('Extra payment each month')}</label><input type="number" min="0" value="${plan.extra}" onchange="change(s=>s.debtPlan.extra=num(this.value))"></div>
-      <div class="insight">${t('The other method would take {n} months and {i} in interest.', { n: other.months, i: money(other.interest, { round: 1 }) })}</div>
+      <div class="insight">${Math.abs(other.interest - sim.interest) < 1 ? t('Both methods pay off your debts in the same order here.') : t('The other method would take {n} months and {i} in interest.', { n: other.months, i: money(other.interest, { round: 1 }) })}</div>
       <h3 style="margin-top:14px">${t('Payoff order')}</h3><div class="list">${sim.order.map((o, i) => `<div class="row"><div class="ic">${i + 1}</div><div class="tx"><b>${esc(o.name)}</b><small>${t('paid off')} ${fmtMonth(monthsToDate(o.month))}</small></div></div>`).join('') || `<div class="empty">${t('Add a debt to see your plan')}</div>`}</div></div>
       <div class="card"><h3>${t('Your debts')}<span class="grow"></span><button class="btn sm" onclick="addDebt()">${icon('plus')} ${t('Add debt')}</button></h3><div class="list">${S.debts.map(d => `<div class="row"><div class="ic">💳</div><div class="tx"><b>${esc(d.name)}</b><small>${d.apr}% · ${t('min')} ${money(d.min)}</small>${prog(d.start ? (d.start - d.balance) / d.start * 100 : 0)}</div><div class="amt">${money(d.balance)}</div><button class="ibtn" title="${t('Log payment')}" onclick="payDebt('${d.id}')">${icon('check')}</button><button class="ibtn" onclick="addDebt('${d.id}')">${icon('edit')}</button></div>`).join('') || `<div class="empty">${t('Credit cards, car loan, student loans...')}</div>`}</div>
       <h3 style="margin-top:14px">${t('Coloring chart')}<span class="grow"></span><small>${t('1 square = 1% paid')}</small></h3><div class="dots">${dots}</div>
@@ -129,7 +129,7 @@ PAGES.reports = () => {
   const vals = months.map(k => { const [x, y] = monthRange(k); return spentIn(x, y) + billsIn(x, y).reduce((s, z) => s + z.bill.amount, 0); });
   const inc = monthlyIncome(m); const ins = [];
   if (items[0]) ins.push(t('Your biggest category was {c} at {x}, {p}% of your spending.', { c: catOf(items[0][0]).icon + ' ' + t(catOf(items[0][0]).name), x: money(items[0][1]), p: Math.round(items[0][1] / total * 100) }));
-  if (prev) { const ch = (total - prev) / prev * 100; ins.push(ch <= 0 ? t('You spent {p}% less than last month. Well done!', { p: Math.abs(ch).toFixed(0) }) : t('You spent {p}% more than last month.', { p: ch.toFixed(0) })); }
+  if (prev) { const ch = (total - prev) / prev * 100; ins.push(Math.abs(ch) < 1 ? t('You spent about the same as last month.') : ch <= 0 ? t('You spent {p}% less than last month. Well done!', { p: Math.abs(ch).toFixed(0) }) : t('You spent {p}% more than last month.', { p: ch.toFixed(0) })); }
   if (inc) ins.push(total <= inc ? t('You kept {x} of your income ({p}%).', { x: money(inc - total), p: Math.round((inc - total) / inc * 100) }) : t('You spent {x} more than you earned this month.', { x: money(total - inc) }));
   const subs = S.bills.filter(x => x.sub).reduce((s, x) => s + yearlyCost(x), 0); if (subs) ins.push(t('Your subscriptions cost {x} a year.', { x: money(subs) }));
   const ns = Object.keys(S.nospend).filter(k => k.startsWith(m)).length; if (ns) ins.push(t('You had {n} no-spend days.', { n: ns }));
@@ -228,7 +228,7 @@ function importCSV() {
 function wipe() { modal(t('Erase everything?'), `<p>${t('This deletes all your budget data on this device. Download a backup first if you want to keep it.')}</p>`, () => { const keep = { lang: S.settings.lang, theme: S.settings.theme }; S = blankState(); Object.assign(S.settings, keep); save(); render(); toast(t('All data erased')); }, { saveLabel: t('Erase') }); }
 
 /* ---------- sample data ---------- */
-function loadSample() {
+function loadSample(silent) {
   change(st => {
     const t0 = today(); const p = periodOf(t0);
     Object.assign(st.settings, { onboarded: true, payFreq: 'biweekly', payAmount: 2140, name: st.settings.name || 'Emma', people: [{ id: 'me', name: st.settings.name || 'Emma' }, { id: 'p2', name: 'Liam' }] });
@@ -247,12 +247,12 @@ function loadSample() {
     st.bills[6].paid[d(-4)] = true;
     st.envelopes = [{ id: 'e1', name: 'Groceries', amount: 260, icon: '🛒', cat: 'groceries', rollover: true }, { id: 'e2', name: 'Gas', amount: 90, icon: '⛽', cat: 'transport', rollover: false }, { id: 'e3', name: 'Fun money', amount: 80, icon: '🎉', cat: 'fun', rollover: true }, { id: 'e4', name: 'Eating out', amount: 70, icon: '🍕', cat: 'dining', rollover: false }];
     const ex = []; const notes = [['groceries', 'Weekly groceries', 64.2, 'e1'], ['coffee', 'Latte', 5.75, ''], ['transport', 'Gas fill-up', 42.1, 'e2'], ['dining', 'Pizza night', 28.4, 'e4'], ['shopping', 'Target run', 36.99, ''], ['groceries', 'Farmers market', 22.5, 'e1'], ['kids', 'School supplies', 18.3, ''], ['fun', 'Movie tickets', 24, 'e3'], ['beauty', 'Haircut', 35, ''], ['pets', 'Dog food', 31.6, ''], ['health', 'Pharmacy', 12.4, ''], ['coffee', 'Bakery treat', 6.2, ''], ['groceries', 'Groceries', 71.85, 'e1'], ['gifts', 'Birthday gift', 25, '']];
-    for (let m = 0; m < 6; m++) notes.forEach((n, i) => { const day = addDays(t0, -m * 30 - ((i * 2 + 1) % 27)); if (day <= t0) ex.push({ id: uid(), ts: i, date: day, amount: +(n[2] * (1 + ((i + m) % 5 - 2) * .06)).toFixed(2), cat: n[0], note: n[1], person: i % 3 === 0 ? 'p2' : i % 4 === 0 ? 'shared' : 'me', env: n[3] }); });
+    const mf = [1, 1.18, .92, 1.3, 1.05, .86]; for (let m = 0; m < 6; m++) notes.forEach((n, i) => { const day = addDays(t0, -m * 30 - ((i * 2 + 1) % 27)); if (day <= t0) ex.push({ id: uid(), ts: i, date: day, amount: +(n[2] * mf[m] * (1 + ((i + m) % 5 - 2) * .06)).toFixed(2), cat: n[0], note: n[1], person: i % 3 === 0 ? 'p2' : i % 4 === 0 ? 'shared' : 'me', env: n[3] }); });
     ex.push({ id: uid(), ts: 99, date: t0, amount: 4.95, cat: 'coffee', note: 'Iced coffee', person: 'me', env: '' });
     st.expenses = ex;
     st.incomes = [{ id: uid(), date: d(-2), amount: 120, source: 'Etsy side shop', person: 'me' }];
     st.goals = [{ id: uid(), name: 'Emergency fund', target: 5000, saved: 2350, date: addMonths(t0, 10), icon: '🛟', sink: false, log: [] }, { id: uid(), name: 'Summer trip', target: 1800, saved: 640, date: addMonths(t0, 6), icon: '🏖️', sink: false, log: [] }, { id: uid(), name: 'Christmas gifts', target: 600, saved: 150, date: addMonths(t0, 11), icon: '🎄', sink: true, log: [] }, { id: uid(), name: 'Car repairs', target: 900, saved: 420, date: addMonths(t0, 8), icon: '🔧', sink: true, log: [] }];
-    st.debts = [{ id: uid(), name: 'Store card', balance: 640, start: 1100, apr: 26.9, min: 35 }, { id: uid(), name: 'Visa card', balance: 3200, start: 4200, apr: 21.5, min: 95 }, { id: uid(), name: 'Car loan', balance: 9400, start: 14000, apr: 6.9, min: 285 }];
+    st.debts = [{ id: uid(), name: 'Store card', balance: 640, start: 1100, apr: 17.9, min: 35 }, { id: uid(), name: 'Visa card', balance: 3200, start: 4200, apr: 24.9, min: 95 }, { id: uid(), name: 'Car loan', balance: 9400, start: 14000, apr: 6.9, min: 285 }];
     st.debtPlan = { method: 'snowball', extra: 120 };
     st.accounts = [{ id: uid(), name: 'Checking', balance: 1840, type: 'asset' }, { id: uid(), name: 'High-yield savings', balance: 3410, type: 'asset' }, { id: uid(), name: '401(k)', balance: 18250, type: 'asset' }, { id: uid(), name: 'Car (value)', balance: 12500, type: 'asset' }];
     st.netHistory = Array.from({ length: 6 }, (_, i) => ({ m: addMonths(t0.slice(0, 8) + '01', i - 5).slice(0, 7), v: 17200 + i * 980 + (i % 2) * 210 }));
@@ -260,7 +260,7 @@ function loadSample() {
     st.wishSkipped = [65, 42];
     st.challenges = { w52: { done: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15] }, e100: { done: [1, 5, 7, 12, 18, 20, 25, 33, 40, 44, 50, 61, 72, 88, 90] } };
     st.nospend = {}; [1, 3, 6, 8, 12].forEach(n => { const k = addDays(t0, -n); if (k.slice(0, 7) === t0.slice(0, 7)) st.nospend[k] = true; });
-  }, t('Sample data loaded'));
+  }, silent ? '' : t('Sample data loaded'));
 }
 
 /* ---------- access code gate, PIN, onboarding ---------- */
@@ -293,7 +293,7 @@ function obNext() {
 /* ---------- boot ---------- */
 function boot() {
   if (S.settings.pin && !DEMO) LOCKED = true;
-  if (DEMO) { loadSample(); UNDO.length = 0; }
+  if (DEMO) { loadSample(true); UNDO.length = 0; }
   route();
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });
   setTimeout(checkReminders, 1500);

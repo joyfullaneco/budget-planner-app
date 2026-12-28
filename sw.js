@@ -1,4 +1,4 @@
-const C='jlbudget-v1';const F=['./','index.html','styles.css?v=1','i18n.js?v=1','core.js?v=1','pages1.js?v=1','pages2.js?v=1','manifest.json','icon-192.png','icon-512.png'];
+const C='jlbudget-v2';const F=['./','index.html','styles.css?v=2','i18n.js?v=2','core.js?v=2','pages1.js?v=2','pages2.js?v=2','manifest.json','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F)));self.skipWaiting();});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))));self.clients.claim();});
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;e.respondWith(fetch(e.request).then(r=>{const cp=r.clone();caches.open(C).then(c=>c.put(e.request,cp));return r;}).catch(()=>caches.match(e.request,{ignoreSearch:false}).then(r=>r||caches.match('index.html'))));});

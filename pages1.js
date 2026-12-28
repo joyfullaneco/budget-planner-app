@@ -71,7 +71,7 @@ PAGES.home = () => {
       <div class="card hero" style="grid-column:span 2"><div class="lbl">${t('Safe to spend until payday')}</div><div class="big">${money(s.left)}</div>
         <div class="meta"><span>${t('{n} days left', { n: s.daysLeft })}</span><span>${t('{x} per day', { x: money(s.perDay) })}</span><span>${t('Next payday')}: ${fmtDate(s.end)}</span></div>
         <div class="bar"><i style="width:${clamp(100 - used, 0, 100)}%"></i></div></div>
-      <div class="card"><h3>${t('Can I afford it?')}</h3><div class="ask"><div class="field" style="margin:0;flex:1"><input id="askv" inputmode="decimal" placeholder="${t('Amount, e.g. 40')}"></div><button class="btn" onclick="askAfford()">${t('Ask')}</button></div><div id="askans"></div></div>
+      <div class="card"><h3>${t('Can I afford it?')}</h3><div class="ask"><div class="field" style="margin:0;flex:1"><input id="askv" inputmode="decimal" placeholder="${t('Amount, e.g. 40')}"></div><button class="btn" onclick="askAfford()">${t('Ask')}</button></div><div class="quick">${[25, 60, 150].map(v => `<button onclick="$('#askv').value=${v};askAfford()">${money(v, { round: 1 })}</button>`).join('')}</div><div id="askans"></div></div>
     </div>
     <div class="grid g4" style="margin-bottom:16px">
       <div class="card stat"><div class="lbl">${t('Income this period')}</div><div class="val">${money(s.income)}</div><div class="hint">${t('Pay')} ${money(s.pay)} + ${t('extra')} ${money(s.extra)}</div></div>

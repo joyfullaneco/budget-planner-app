@@ -161,3 +161,8 @@ table.t td{padding:9px 8px;border-bottom:1px solid var(--line)}
   .dots{grid-template-columns:repeat(10,1fr)}
 }
 @media (max-width:520px){.g3,.g4{grid-template-columns:1fr 1fr}.stat .val{font-size:19px}.frow{grid-template-columns:1fr}}
+.btn{white-space:nowrap}
+.btn svg,.pill svg{width:17px;height:17px;flex:none}
+.insight svg,.card h3 svg{width:17px;height:17px;vertical-align:-3px;flex:none}
+.quick{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.quick button{border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:650;cursor:pointer}
