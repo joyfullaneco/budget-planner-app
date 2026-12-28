@@ -28,7 +28,7 @@ function render() {
   const nav = NAV.map(n => n[0] === 'sec' ? `<div class="sec">${t(n[1])}</div>` : `<a href="#/${n[0]}" class="${VIEW.page === n[0] ? 'on' : ''}">${icon(n[2])}<span>${t(n[1])}</span></a>`).join('');
   root.innerHTML = `<div id="app">
    <aside class="side" id="side"><div class="brandrow"><div class="logo">$</div><div><b>${t('Budget Planner')}</b><small>${S.settings.name ? esc(S.settings.name) : t('Your money, calm and clear')}</small></div></div><nav class="nav">${nav}</nav></aside>
-   <main id="main">${DEMO ? `<div class="insight" style="background:var(--brandSoft);color:var(--brand)"><b>${t('Live demo')}</b> · ${t('Sample numbers. Changes are not saved.')}</div>` : ''}${fn()}</main></div>
+   <main id="main">${DEMO && !location.search.includes("shot") ? `<div class="insight" style="background:var(--brandSoft);color:var(--brand)"><b>${t('Live demo')}</b> · ${t('Sample numbers. Changes are not saved.')}</div>` : ''}${fn()}</main></div>
    <nav class="bottom">${BOTTOM.map(b => `<a href="${b[0] === 'more' ? 'javascript:openMenu()' : '#/' + b[0]}" class="${VIEW.page === b[0] ? 'on' : ''}">${icon(b[2])}<span>${t(b[1])}</span></a>`).join('')}</nav>
    <button class="fab" onclick="addExpense()" aria-label="${t('Add expense')}">${icon('plus')}</button>`;
   if (PAGES[VIEW.page + '_after']) PAGES[VIEW.page + '_after']();
